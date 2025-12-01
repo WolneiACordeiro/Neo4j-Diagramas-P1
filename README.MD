@@ -123,3 +123,5 @@ MATCH (m1:Movie {movieName: 'A Casa dos Murmúrios Secos'})
 MATCH (m2:Movie {movieName: 'Café da Meia-Noite em Lisboa'})
 MERGE (p)-[:DIRECTED]->(m1)
 MERGE (p)-[:DIRECTED]->(m2);
+```
+![Resultado](visualisation.png)
