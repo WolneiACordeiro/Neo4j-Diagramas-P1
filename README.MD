@@ -1,31 +1,40 @@
-//Person, Movie, Genre
+# Sistema de Recomendação de Filmes com Neo4j
 
+Este projeto demonstra a modelagem e implementação de um sistema de recomendação de filmes utilizando **Neo4j**.
+
+## 1. Modelo de Dados
+
+O diagrama abaixo ilustra os nós (`Person`, `Movie`, `Genre`) e os relacionamentos (`WATCHED`, `ACTED_IN`, `DIRECTED`, `IN_GENRE`) utilizados no projeto.
+
+![Diagrama do Grafo](prediagrama.png)
+
+## 2. Configuração do Banco de Dados (Seed)
+
+```cypher
+// --- CONSTRAINTS (Restrições de Unicidade) ---
 CREATE CONSTRAINT Person IF NOT EXISTS FOR (p:Person) REQUIRE p.personName IS UNIQUE;
 CREATE CONSTRAINT Movie IF NOT EXISTS FOR (m:Movie) REQUIRE m.movieName IS UNIQUE;
 CREATE CONSTRAINT Genre IF NOT EXISTS FOR (g:Genre) REQUIRE g.genreName IS UNIQUE;
 
+// --- CRIAÇÃO DOS NÓS ---
 
-//CRIAÇÃO DOS USUÁRIOS
+// Usuários
+CREATE (:Person:User {personName: 'Murilo Melo Correia'});
+CREATE (:Person:User {personName: 'Kaua Almeida Castro'});
+CREATE (:Person:User {personName: 'Livia Castro Azevedo'});
+CREATE (:Person:User {personName: 'Mario Conteiras Dias'});
+CREATE (:Person:User {personName: 'Guilherme Ribeiro Costa'});
 
-CREATE (p:Person:User {personName: 'Murilo Melo Correia'});
-CREATE (p:Person:User {personName: 'Kaua Almeida Castro'});
-CREATE (p:Person:User {personName: 'Livia Castro Azevedo'});
-CREATE (p:Person:User {personName: 'Mario Conteiras Dias'});
-CREATE (p:Person:User {personName: 'Guilherme Ribeiro Costa'});
+// Atores
+CREATE (:Person:Actor {personName: 'Julia Hofmann'});
+CREATE (:Person:Actor {personName: 'Molly Embry'});
+CREATE (:Person:Actor {personName: 'Jeremy Grattan'});
 
-//CRIAÇÃO DOS ATORES
+// Diretores
+CREATE (:Person:Director {personName: 'Polla Timayev'});
+CREATE (:Person:Director {personName: 'Bitsi Korgay'});
 
-CREATE (p:Person:Actor {personName: 'Julia Hofmann'});
-CREATE (p:Person:Actor {personName: 'Molly Embry'});
-CREATE (p:Person:Actor {personName: 'Jeremy Grattan'});
-
-//CRIAÇÃO DOS DIRETORES
-
-CREATE (p1:Person:Director {personName: 'Polla Timayev'});
-CREATE (p2:Person:Director {personName: 'Bitsi Korgay'});
-
-//CRIAÇÃO DOS FILMES
-
+// Filmes
 CREATE (m:Movie {movieName: 'Fúria Orbital: O Último Salto'});
 CREATE (m:Movie {movieName: 'A Vingança dos Pais de Pet'});
 CREATE (m:Movie {movieName: 'O Peso Silencioso da Montanha'});
@@ -37,21 +46,21 @@ CREATE (m:Movie {movieName: 'O Padrão Sombra'});
 CREATE (m:Movie {movieName: 'As Crônicas da Lua Partida'});
 CREATE (m:Movie {movieName: 'O Império Invisível dos Microplásticos'});
 
-//CRIAÇÃO DOS GÊNEROS
+// Gêneros
+CREATE (:Genre {genreName:'Ação'});
+CREATE (:Genre {genreName: 'Comédia'});
+CREATE (:Genre {genreName: 'Drama'});
+CREATE (:Genre {genreName: 'Ficção Científica'});
+CREATE (:Genre {genreName: 'Terror'});
+CREATE (:Genre {genreName: 'Romance'});
+CREATE (:Genre {genreName: 'Aventura'});
+CREATE (:Genre {genreName: 'Suspense'});
+CREATE (:Genre {genreName: 'Fantasia'});
+CREATE (:Genre {genreName: 'Documentário'});
 
-CREATE (g:Genre {genreName:'Ação'});
-CREATE (g:Genre {genreName: 'Comédia'});
-CREATE (g:Genre {genreName: 'Drama'});
-CREATE (g:Genre {genreName: 'Ficção Científica'});
-CREATE (g:Genre {genreName: 'Terror'});
-CREATE (g:Genre {genreName: 'Romance'});
-CREATE (g:Genre {genreName: 'Aventura'});
-CREATE (g:Genre {genreName: 'Suspense'});
-CREATE (g:Genre {genreName: 'Fantasia'});
-CREATE (g:Genre {genreName: 'Documentário'});
+// --- CRIAÇÃO DOS RELACIONAMENTOS ---
 
-//RELAÇÃO Movie-[IN_GENRE]->Genre
-
+// Movie -> Genre
 MATCH (m:Movie {movieName: 'Fúria Orbital: O Último Salto'}) MATCH (g:Genre {genreName: 'Ação'}) MERGE (m)-[:IN_GENRE]->(g);
 MATCH (m:Movie {movieName: 'A Vingança dos Pais de Pet'}) MATCH (g:Genre {genreName: 'Ação'}) MERGE (m)-[:IN_GENRE]->(g);
 MATCH (m:Movie {movieName: 'A Vingança dos Pais de Pet'}) MATCH (g:Genre {genreName: 'Comédia'}) MERGE (m)-[:IN_GENRE]->(g);
@@ -64,8 +73,7 @@ MATCH (m:Movie {movieName:'O Padrão Sombra'}) MATCH (g:Genre {genreName:'Suspen
 MATCH (m:Movie {movieName: 'As Crônicas da Lua Partida'}) MATCH (g:Genre {genreName:'Fantasia'}) MERGE (m)-[:IN_GENRE]->(g);
 MATCH (m:Movie {movieName:'O Império Invisível dos Microplásticos'}) MATCH (g:Genre {genreName:'Documentário'}) MERGE (m)-[:IN_GENRE]->(g);
 
-//RELAÇÃO Person:User-[WATCHED]->Movie
-
+// User -> WATCHED -> Movie
 MATCH (u:Person:User {personName: 'Murilo Melo Correia'})
 MATCH (m1:Movie {movieName: 'Fúria Orbital: O Último Salto'})
 MATCH (m2:Movie {movieName: 'O Peso Silencioso da Montanha'})
@@ -88,8 +96,7 @@ MERGE (u)-[:WATCHED {rating: 4, date: date()}]->(m1)
 MERGE (u)-[:WATCHED {rating: 4, date: date()}]->(m2)
 MERGE (u)-[:WATCHED {rating: 5, date: date()}]->(m3);
 
-//RELAÇÃO Person:Actor-[ACTED_IN]->Movie
-
+// Actor -> ACTED_IN -> Movie
 MATCH (p:Person:Actor {personName: 'Julia Hofmann'})
 MATCH (m:Movie {movieName: 'O Peso Silencioso da Montanha'})
 MERGE (p)-[:ACTED_IN {role: 'Protagonista'}]->(m);
@@ -104,8 +111,7 @@ MATCH (m2:Movie {movieName: 'O Padrão Sombra'})
 MERGE (p)-[:ACTED_IN {role: 'Piloto'}]->(m1)
 MERGE (p)-[:ACTED_IN {role: 'Investigador'}]->(m2);
 
-//RELAÇÃO Person:Director-[DIRECTED]->Movie
-
+// Director -> DIRECTED -> Movie
 MATCH (p:Person:Director {personName: 'Polla Timayev'})
 MATCH (m1:Movie {movieName: 'As Crônicas da Lua Partida'})
 MATCH (m2:Movie {movieName: 'A Cidade Perdida de Aethelgard'})
